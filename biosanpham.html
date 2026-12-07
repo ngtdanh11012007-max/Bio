@@ -26,7 +26,6 @@
     } catch (e) {}
   </script>
   <style>
-    /* Thiết lập nền tối kính mờ & tương thích tốt trên iPhone/Safari */
     html, body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
       -webkit-tap-highlight-color: transparent;
@@ -36,7 +35,6 @@
       overflow-x: hidden;
     }
 
-    /* Hiệu ứng phát sáng nhẹ cho dấu tích xanh xác minh */
     @keyframes badgePulse {
       0%, 100% {
         transform: scale(1);
@@ -52,7 +50,6 @@
       animation: badgePulse 3s ease-in-out infinite;
     }
 
-    /* Ẩn/hiện các thành phần dành riêng cho Admin hoặc người xem công khai */
     body:not(.admin-mode) .admin-only {
       display: none !important;
     }
@@ -61,7 +58,6 @@
       display: none !important;
     }
 
-    /* Giới hạn tối đa 2 dòng chữ cho tên sản phẩm */
     .line-clamp-2 {
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -72,7 +68,7 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen pb-10 selection:bg-blue-500 selection:text-white">
 
-  <!-- ==================== THANH QUẢN LÝ ADMIN (CHỈ HIỆN KHI ĐÃ ĐĂNG NHẬP) ==================== -->
+  <!-- ==================== THANH QUẢN LÝ ADMIN ==================== -->
   <div id="admin-top-bar" class="admin-only sticky top-0 z-40 bg-slate-900/95 backdrop-blur-xl border-b border-blue-500/30 shadow-lg">
     <div class="max-w-xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
@@ -83,6 +79,9 @@
         <span class="text-xs font-bold text-white truncate">Admin: <span class="text-blue-400">Ngtdank</span></span>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="loadFromGoogleSheets(true)" class="px-2.5 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs font-semibold transition active:scale-95">
+          Đồng bộ Sheet
+        </button>
         <button type="button" onclick="saveState(true)" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-1 transition active:scale-95">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -101,17 +100,15 @@
     </div>
   </div>
 
-  <!-- Khung Bio chính nền tối kính mờ sang trọng -->
+  <!-- Khung Bio chính -->
   <main id="bio-app" class="max-w-xl mx-auto min-h-screen sm:min-h-0 bg-slate-900/85 backdrop-blur-2xl shadow-2xl sm:my-6 sm:rounded-3xl overflow-hidden border border-slate-800/90">
 
-    <!-- ==================== 1. PHẦN ĐẦU TRANG (ẢNH/VIDEO BÌA, AVATAR, TÊN, TÍCH XANH, BIO) ==================== -->
+    <!-- ==================== 1. PHẦN ĐẦU TRANG ==================== -->
     <header class="relative">
-      <!-- Ảnh / Video Bìa lớn, thoáng (h-48 sm:h-60) -->
       <div class="relative w-full h-48 sm:h-60 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 overflow-hidden">
         <div id="cover-media-container" class="w-full h-full"></div>
         <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/20 to-transparent pointer-events-none"></div>
 
-        <!-- Nút đổi Ảnh / Video Bìa (Admin) -->
         <button type="button" onclick="openMediaModal('cover')" class="admin-only absolute top-3.5 right-3.5 bg-slate-950/80 hover:bg-slate-950 backdrop-blur-md text-white text-xs font-medium px-3.5 py-2 rounded-full flex items-center gap-1.5 shadow-lg transition active:scale-95 border border-white/15">
           <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
@@ -121,15 +118,12 @@
         </button>
       </div>
 
-      <!-- Khu vực Avatar lớn nổi bật & Thông tin giới thiệu -->
       <div class="px-5 sm:px-7 pb-6 relative">
         <div class="flex flex-col items-center text-center -mt-14 sm:-mt-16">
-          <!-- Avatar lớn, nổi bật (w-28 h-28 sm:w-32 sm:h-32) -->
           <div class="relative">
             <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 bg-gradient-to-tr from-blue-500 via-sky-400 to-indigo-500 shadow-xl shadow-blue-500/25">
               <div id="avatar-media-container" class="w-full h-full rounded-full overflow-hidden bg-slate-800 border-4 border-slate-900"></div>
             </div>
-            <!-- Nút đổi Avatar (Admin) -->
             <button type="button" onclick="openMediaModal('avatar')" title="Đổi ảnh/video đại diện" class="admin-only absolute bottom-1 right-1 bg-blue-600 hover:bg-blue-500 text-white p-2 rounded-full shadow-lg border-2 border-slate-900 transition active:scale-90">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
@@ -137,7 +131,6 @@
             </button>
           </div>
 
-          <!-- Tên hiển thị + Dấu tích xanh xác minh sắc nét -->
           <div class="mt-3.5 flex items-center justify-center gap-1.5 flex-wrap">
             <h1 id="display-name" class="text-2xl sm:text-[26px] font-extrabold tracking-tight text-white">Ngtdank Official</h1>
             <span id="verified-badge" class="inline-flex items-center justify-center verified-badge-anim" title="Tài khoản đã xác minh">
@@ -148,10 +141,9 @@
             </span>
           </div>
 
-          <!-- Phần giới thiệu rõ ràng, thoáng chữ -->
           <p id="display-bio" class="mt-2 text-sm sm:text-[15px] text-slate-300 max-w-md whitespace-pre-line leading-relaxed"></p>
+          <p id="sheet-sync-status" class="mt-1.5 text-[11px] text-slate-500"></p>
 
-          <!-- Khung chỉnh sửa nhanh Tên, Tích xanh & Bio khi đăng nhập Admin -->
           <div class="admin-only w-full mt-4 p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700/80 text-left space-y-2.5">
             <div class="flex items-center gap-2">
               <input type="text" id="input-name" oninput="updateProfileText()" class="flex-1 min-w-0 px-3 py-2 text-sm rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-semibold" placeholder="Tên hiển thị..." />
@@ -168,27 +160,24 @@
 
     <hr class="border-slate-800/90" />
 
-    <!-- ==================== 2. PHẦN GIỮA TRANG (KẾT NỐI & LIÊN HỆ - GỌN GÀNG) ==================== -->
+    <!-- ==================== 2. KẾT NỐI & LIÊN HỆ ==================== -->
     <section class="px-5 sm:px-7 py-3.5">
       <div class="flex items-center justify-between mb-2">
         <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Kết nối &amp; Liên hệ</h2>
         <span class="admin-only text-[11px] text-blue-400 font-medium">Chỉnh 1 dòng • Ẩn/Hiện nền tảng</span>
       </div>
-
-      <!-- Lưới 3 cột gọn cho người xem / Danh sách 1 dòng cho Admin -->
       <div id="social-list" class="grid grid-cols-3 gap-2"></div>
     </section>
 
     <hr class="border-slate-800/90" />
 
-    <!-- ==================== 3. PHẦN CUỐI TRANG (SẢN PHẨM - TO RÕ, THOÁNG) ==================== -->
+    <!-- ==================== 3. SẢN PHẨM ==================== -->
     <section class="px-5 sm:px-7 py-6">
       <div class="flex items-center justify-between gap-2 mb-4">
         <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
           <span>🛍️ Sản phẩm</span>
         </h2>
 
-        <!-- Nút điều chỉnh số cột hiển thị (1 Cột, 2 Cột, 3 Cột - Admin) -->
         <div class="admin-only flex items-center gap-1 bg-slate-800 p-1 rounded-xl border border-slate-700">
           <button type="button" onclick="setProductColumns(1)" id="col-btn-1" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition">1 Cột</button>
           <button type="button" onclick="setProductColumns(2)" id="col-btn-2" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition">2 Cột</button>
@@ -196,7 +185,6 @@
         </div>
       </div>
 
-      <!-- Nút Thêm sản phẩm mới (Admin) -->
       <div class="admin-only mb-4">
         <button type="button" onclick="openProductModal()" class="w-full py-2.5 px-4 rounded-2xl border-2 border-dashed border-blue-500/50 bg-blue-950/30 hover:bg-blue-900/40 text-blue-400 font-semibold text-sm flex items-center justify-center gap-2 transition active:scale-[0.99]">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -206,11 +194,10 @@
         </button>
       </div>
 
-      <!-- Lưới sản phẩm -->
       <div id="product-grid" class="grid grid-cols-2 gap-3.5"></div>
     </section>
 
-    <!-- Footer gọn nhẹ + Nút mở đăng nhập Admin -->
+    <!-- Footer -->
     <footer class="px-5 sm:px-7 py-4 text-center text-xs text-slate-500 border-t border-slate-800/80 flex items-center justify-between gap-2">
       <span id="footer-brand" class="truncate">© 2026 • Bio Link</span>
       <button type="button" onclick="openLoginModal()" class="public-only inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800 transition shrink-0">
@@ -283,7 +270,7 @@
       </div>
 
       <div>
-        <label class="block text-xs font-semibold text-slate-400 mb-1.5">Cách 1: Tải Ảnh hoặc Video từ thiết bị</label>
+        <label class="block text-xs font-semibold text-slate-400 mb-1.5">Cách 1: Tải Ảnh hoặc Video từ thiết bị (chỉ lưu máy này)</label>
         <label class="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-slate-700 rounded-2xl cursor-pointer hover:bg-slate-800/60 transition">
           <div class="flex flex-col items-center justify-center pt-2 pb-2 text-center px-3">
             <svg class="w-6 h-6 text-blue-400 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -393,6 +380,12 @@
   </div>
 
   <script>
+    // ==================== CẤU HÌNH GOOGLE TRANG TÍNH ====================
+    // Dán ID bảng tính Google Sheets của bạn vào đây (nằm giữa /d/ và /edit)
+    var SHEET_ID = "DAN_ID_BANG_TINH_CUA_BAN_VAO_DAY";
+    var PROFILE_SHEET_NAME = "profile";
+    var PRODUCTS_SHEET_NAME = "products";
+
     // ==================== 1. THÔNG TIN ĐĂNG NHẬP ADMIN ====================
     var ADMIN_CREDENTIALS = {
       username: "Ngtdank",
@@ -401,7 +394,7 @@
     var ADMIN_SESSION_KEY = "bio_link_admin_auth_v2";
     var STORAGE_KEY = "bio_link_pro_v4";
 
-    // ==================== 2. LOGO SVG 6 NỀN TẢNG CHUẨN APP THẬT ====================
+    // ==================== 2. LOGO SVG 6 NỀN TẢNG ====================
     var PLATFORM_ICONS = {
       facebook: '<svg class="w-6 h-6 shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="48" height="48" rx="12" fill="#1877F2"/><path d="M31.5 25.5L32.4 19.6H26.8V15.8C26.8 14.2 27.6 12.6 30.1 12.6H32.7V7.6C32.7 7.6 30.4 7.2 28.2 7.2C23.6 7.2 20.6 10 20.6 15V19.6H15.5V25.5H20.6V39.8H26.8V25.5H31.5Z" fill="white"/></svg>',
       tiktok: '<svg class="w-6 h-6 shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="48" height="48" rx="12" fill="#0F0F0F"/><path d="M33.6 17.8C31.5 17.8 29.7 16.7 28.8 15V26.4C28.8 31.1 25 34.9 20.3 34.9C15.6 34.9 11.8 31.1 11.8 26.4C11.8 21.7 15.6 17.9 20.3 17.9C20.8 17.9 21.3 18 21.8 18.1V22.5C21.3 22.3 20.8 22.2 20.3 22.2C18 22.2 16.1 24.1 16.1 26.4C16.1 28.7 18 30.6 20.3 30.6C22.6 30.6 24.5 28.7 24.5 26.4V10.5H28.8C28.8 13.4 31.1 15.7 34 15.7V17.8H33.6Z" fill="#25F4EE" transform="translate(-1.2, -1)"/><path d="M33.6 17.8C31.5 17.8 29.7 16.7 28.8 15V26.4C28.8 31.1 25 34.9 20.3 34.9C15.6 34.9 11.8 31.1 11.8 26.4C11.8 21.7 15.6 17.9 20.3 17.9C20.8 17.9 21.3 18 21.8 18.1V22.5C21.3 22.3 20.8 22.2 20.3 22.2C18 22.2 16.1 24.1 16.1 26.4C16.1 28.7 18 30.6 20.3 30.6C22.6 30.6 24.5 28.7 24.5 26.4V10.5H28.8C28.8 13.4 31.1 15.7 34 15.7V17.8H33.6Z" fill="#FE2C55" transform="translate(1.2, 1)"/><path d="M33.6 17.8C31.5 17.8 29.7 16.7 28.8 15V26.4C28.8 31.1 25 34.9 20.3 34.9C15.6 34.9 11.8 31.1 11.8 26.4C11.8 21.7 15.6 17.9 20.3 17.9C20.8 17.9 21.3 18 21.8 18.1V22.5C21.3 22.3 20.8 22.2 20.3 22.2C18 22.2 16.1 24.1 16.1 26.4C16.1 28.7 18 30.6 20.3 30.6C22.6 30.6 24.5 28.7 24.5 26.4V10.5H28.8C28.8 13.4 31.1 15.7 34 15.7V17.8H33.6Z" fill="white"/></svg>',
@@ -480,7 +473,172 @@
       isAdminMode = false;
     }
 
-    // ==================== 4. LƯU & ĐỌC LOCALSTORAGE AN TOÀN ====================
+    // ==================== 4. ĐỌC DỮ LIỆU TỪ GOOGLE TRANG TÍNH ====================
+    function fetchSheetRows(sheetName) {
+      var url = "https://docs.google.com/spreadsheets/d/" + encodeURIComponent(SHEET_ID) +
+        "/gviz/tq?sheet=" + encodeURIComponent(sheetName) + "&tqx=out:json&_=" + Date.now();
+      return fetch(url).then(function (res) {
+        if (!res.ok) throw new Error("Network error");
+        return res.text();
+      }).then(function (raw) {
+        var match = raw.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?\s*$/);
+        if (!match || !match[1]) throw new Error("Invalid GViz response");
+        var json = JSON.parse(match[1]);
+        var table = json && json.table;
+        if (!table || !Array.isArray(table.rows)) return [];
+        var cols = (table.cols || []).map(function (c) {
+          return String((c && (c.label || c.id)) || "").trim().toLowerCase();
+        });
+        var rows = table.rows;
+        // Nếu dòng đầu tiên chính là dòng tiêu đề do GViz đưa vào rows, bỏ qua
+        if (rows.length > 0 && cols.length > 0) {
+          var firstRowVals = (rows[0].c || []).map(function (cell) {
+            return String((cell && cell.v) || "").trim().toLowerCase();
+          });
+          if (firstRowVals[0] === cols[0] && cols[0] !== "") {
+            rows = rows.slice(1);
+          }
+        }
+        return rows.map(function (r) {
+          var obj = {};
+          (r.c || []).forEach(function (cell, i) {
+            var key = cols[i] || ("col_" + i);
+            obj[key] = cell && cell.v !== null && cell.v !== undefined ? cell.v : "";
+          });
+          return obj;
+        });
+      });
+    }
+
+    function parseBool(val, fallback) {
+      if (typeof val === "boolean") return val;
+      var s = String(val === undefined || val === null ? "" : val).trim().toLowerCase();
+      if (s === "true" || s === "1" || s === "yes" || s === "hiện" || s === "true") return true;
+      if (s === "false" || s === "0" || s === "no" || s === "ẩn") return false;
+      return fallback;
+    }
+
+    function detectPlatformId(label) {
+      var s = String(label || "").trim().toLowerCase();
+      if (s.indexOf("face") !== -1 || s === "fb") return "facebook";
+      if (s.indexOf("tik") !== -1) return "tiktok";
+      if (s.indexOf("zalo") !== -1) return "zalo";
+      if (s.indexOf("mail") !== -1 || s.indexOf("gmail") !== -1) return "gmail";
+      if (s.indexOf("shop") !== -1) return "shopee";
+      if (s.indexOf("thread") !== -1) return "threads";
+      return s;
+    }
+
+    function loadFromGoogleSheets(showNotify) {
+      var statusEl = document.getElementById("sheet-sync-status");
+      if (!SHEET_ID || SHEET_ID === "DAN_ID_BANG_TINH_CUA_BAN_VAO_DAY") {
+        if (statusEl) {
+          statusEl.textContent = "Đang dùng dữ liệu mẫu cục bộ (chưa cấu hình SHEET_ID)";
+        }
+        return;
+      }
+
+      if (statusEl) {
+        statusEl.textContent = "Đang đồng bộ từ Google Trang tính...";
+      }
+
+      Promise.all([
+        fetchSheetRows(PROFILE_SHEET_NAME),
+        fetchSheetRows(PRODUCTS_SHEET_NAME)
+      ]).then(function (results) {
+        var profileRows = results[0] || [];
+        var productRows = results[1] || [];
+        var nextState = cloneDefaultState();
+        var loadedSocials = [];
+
+        profileRows.forEach(function (row) {
+          var key = String(row.key || "").trim();
+          var type = String(row.type || "").trim().toLowerCase();
+          var val = row.value;
+
+          if (type === "link" || key === "social") {
+            var label = String(row.label || "").trim();
+            var url = String(row.url || "").trim();
+            if (label || url) {
+              loadedSocials.push({
+                id: detectPlatformId(label || row.id),
+                label: label || "Liên kết",
+                url: url || "#",
+                visible: parseBool(row.visible, true)
+              });
+            }
+            return;
+          }
+
+          if (key === "name" && String(val).trim() !== "") {
+            nextState.name = String(val);
+          } else if (key === "bio" && val !== undefined && val !== null) {
+            nextState.bio = String(val);
+          } else if (key === "verified") {
+            nextState.verified = parseBool(val, true);
+          } else if (key === "cover" && String(val).trim() !== "") {
+            nextState.cover = {
+              type: type === "video" ? "video" : "image",
+              url: String(val).trim()
+            };
+          } else if (key === "avatar" && String(val).trim() !== "") {
+            nextState.avatar = {
+              type: type === "video" ? "video" : "image",
+              url: String(val).trim()
+            };
+          } else if (key === "productcolumns") {
+            var cNum = parseInt(val, 10);
+            if ([1, 2, 3].indexOf(cNum) !== -1) {
+              nextState.productColumns = cNum;
+            }
+          }
+        });
+
+        if (loadedSocials.length > 0) {
+          nextState.socials = loadedSocials;
+        }
+
+        var mappedProducts = [];
+        productRows.forEach(function (r, idx) {
+          var pName = String(r.name || "").trim();
+          var pPrice = String(r.price || "").trim();
+          var pImg = String(r.image || "").trim();
+          var pLink = String(r.link || "").trim();
+          if (!pName && !pPrice && !pImg) return;
+          mappedProducts.push({
+            id: String(r.id || ("p_" + (idx + 1))).trim(),
+            name: pName || "Sản phẩm",
+            price: pPrice || "Liên hệ",
+            badge: String(r.badge || "").trim(),
+            image: pImg || "https://placehold.co/400x400/1E293B/94A3B8?text=San+Pham",
+            link: pLink || "#"
+          });
+        });
+
+        if (mappedProducts.length > 0) {
+          nextState.products = mappedProducts;
+        }
+
+        appState = nextState;
+        saveState(false);
+        renderAll();
+        if (statusEl) {
+          statusEl.textContent = "Đã đồng bộ Google Trang tính";
+        }
+        if (showNotify) {
+          showToast("Đã đồng bộ từ Google Trang tính!");
+        }
+      }).catch(function () {
+        if (statusEl) {
+          statusEl.textContent = "Không đọc được Google Trang tính (kiểm tra quyền chia sẻ & SHEET_ID)";
+        }
+        if (showNotify) {
+          showToast("Lỗi tải dữ liệu từ Google Trang tính!");
+        }
+      });
+    }
+
+    // ==================== 5. LƯU & ĐỌC LOCALSTORAGE AN TOÀN ====================
     function cloneDefaultState() {
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
@@ -533,7 +691,7 @@
       } catch (e) {}
     }
 
-    // ==================== 5. ĐĂNG NHẬP & ĐĂNG XUẤT ADMIN ====================
+    // ==================== 6. ĐĂNG NHẬP & ĐĂNG XUẤT ADMIN ====================
     function openLoginModal() {
       try {
         document.getElementById("admin-username").value = "";
@@ -592,7 +750,7 @@
       showToast("Đã đăng xuất!");
     }
 
-    // ==================== 6. HIỂN THỊ TOÀN TRANG ====================
+    // ==================== 7. HIỂN THỊ TOÀN TRANG ====================
     function renderAll() {
       try {
         document.body.classList.toggle("admin-mode", isAdminMode);
@@ -647,7 +805,7 @@
       } catch (e) {}
     }
 
-    // ==================== 7. CHỈNH SỬA HEADER & MEDIA ====================
+    // ==================== 8. CHỈNH SỬA HEADER & MEDIA ====================
     function updateProfileText() {
       try {
         appState.name = document.getElementById("input-name").value;
@@ -731,13 +889,12 @@
       } catch (e) {}
     }
 
-    // ==================== 8. KẾT NỐI & LIÊN HỆ (GỌN GÀNG) ====================
+    // ==================== 9. KẾT NỐI & LIÊN HỆ ====================
     function renderSocials() {
       try {
         var list = document.getElementById("social-list");
         if (!list) return;
 
-        // Chế độ người xem: lưới 3 cột nhỏ gọn, chỉ gồm logo + tên ngắn gọn
         if (!isAdminMode) {
           var visible = appState.socials.filter(function (item) {
             return item && item.visible;
@@ -763,7 +920,6 @@
           return;
         }
 
-        // Chế độ Admin: mỗi nền tảng 1 hàng gọn để sửa tên, link và Ẩn/Hiện
         list.className = "space-y-1.5";
         list.innerHTML = appState.socials.map(function (item, idx) {
           var icon = PLATFORM_ICONS[item.id] || "";
@@ -800,7 +956,7 @@
       }
     }
 
-    // ==================== 9. SẢN PHẨM & ĐIỀU CHỈNH SỐ CỘT ====================
+    // ==================== 10. SẢN PHẨM & ĐIỀU CHỈNH SỐ CỘT ====================
     function setProductColumns(cols) {
       appState.productColumns = cols;
       renderProducts();
@@ -986,7 +1142,7 @@
       } catch (e) {}
     }
 
-    // ==================== 10. KHÔI PHỤC MẶC ĐỊNH & TIỆN ÍCH ====================
+    // ==================== 11. KHÔI PHỤC MẶC ĐỊNH & TIỆN ÍCH ====================
     function openResetModal() {
       try {
         var modal = document.getElementById("reset-modal");
@@ -1026,11 +1182,15 @@
       return escapeHtml(str);
     }
 
-    // Khởi chạy an toàn trên mọi trình duyệt & iPhone/Safari
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", renderAll);
-    } else {
+    function initApp() {
       renderAll();
+      loadFromGoogleSheets(false);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
     }
   </script>
 </body>

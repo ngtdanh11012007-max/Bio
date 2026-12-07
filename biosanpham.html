@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bio Link Cá Nhân - Profile &amp; Cửa Hàng</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    try {
+      if (typeof tailwind !== "undefined") {
+        tailwind.config = {
+          theme: {
+            extend: {
+              fontFamily: {
+                sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"]
+              }
+            }
+          }
+        };
+      }
+    } catch (e) {}
+  </script>
+  <style>
+    /* Thiết lập nền tối kính mờ & tương thích tốt trên iPhone/Safari */
+    html, body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      background-color: #020617;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    /* Hiệu ứng phát sáng nhẹ cho dấu tích xanh xác minh */
+    @keyframes badgePulse {
+      0%, 100% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 3px rgba(24, 119, 242, 0.45));
+      }
+      50% {
+        transform: scale(1.06);
+        filter: drop-shadow(0 0 8px rgba(24, 119, 242, 0.85));
+      }
+    }
+
+    .verified-badge-anim {
+      animation: badgePulse 3s ease-in-out infinite;
+    }
+
+    /* Ẩn/hiện các thành phần dành riêng cho Admin hoặc người xem công khai */
+    body:not(.admin-mode) .admin-only {
+      display: none !important;
+    }
+
+    body.admin-mode .public-only {
+      display: none !important;
+    }
+
+    /* Giới hạn tối đa 2 dòng chữ cho tên sản phẩm */
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen pb-10 selection:bg-blue-500 selection:text-white">
+
+  <!-- ==================== THANH QUẢN LÝ ADMIN (CHỈ HIỆN KHI ĐÃ ĐĂNG NHẬP) ==================== -->
+  <div id="admin-top-bar" class="admin-only sticky top-0 z-40 bg-slate-900/95 backdrop-blur-xl border-b border-blue-500/30 shadow-lg">
+    <div class="max-w-xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="relative flex h-2.5 w-2.5 shrink-0">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+        </span>
+        <span class="text-xs font-bold text-white truncate">Admin: <span class="text-blue-400">Ngtdank</span></span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="saveState(true)" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-1 transition active:scale-95">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+          <span>Lưu</span>
+        </button>
+        <button type="button" onclick="openResetModal()" title="Khôi phục mặc định" class="p-1.5 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 border border-slate-700 transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+        <button type="button" onclick="logoutAdmin()" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs font-semibold transition active:scale-95">
+          Đăng xuất
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Khung Bio chính nền tối kính mờ sang trọng -->
+  <main id="bio-app" class="max-w-xl mx-auto min-h-screen sm:min-h-0 bg-slate-900/85 backdrop-blur-2xl shadow-2xl sm:my-6 sm:rounded-3xl overflow-hidden border border-slate-800/90">
+
+    <!-- ==================== 1. PHẦN ĐẦU TRANG (ẢNH/VIDEO BÌA, AVATAR, TÊN, TÍCH XANH, BIO) ==================== -->
+    <header class="relative">
+      <!-- Ảnh / Video Bìa lớn, thoáng (h-48 sm:h-60) -->
+      <div class="relative w-full h-48 sm:h-60 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 overflow-hidden">
+        <div id="cover-media-container" class="w-full h-full"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/20 to-transparent pointer-events-none"></div>
+
+        <!-- Nút đổi Ảnh / Video Bìa (Admin) -->
+        <button type="button" onclick="openMediaModal('cover')" class="admin-only absolute top-3.5 right-3.5 bg-slate-950/80 hover:bg-slate-950 backdrop-blur-md text-white text-xs font-medium px-3.5 py-2 rounded-full flex items-center gap-1.5 shadow-lg transition active:scale-95 border border-white/15">
+          <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>Đổi Ảnh / Video Bìa</span>
+        </button>
+      </div>
+
+      <!-- Khu vực Avatar lớn nổi bật & Thông tin giới thiệu -->
+      <div class="px-5 sm:px-7 pb-6 relative">
+        <div class="flex flex-col items-center text-center -mt-14 sm:-mt-16">
+          <!-- Avatar lớn, nổi bật (w-28 h-28 sm:w-32 sm:h-32) -->
+          <div class="relative">
+            <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 bg-gradient-to-tr from-blue-500 via-sky-400 to-indigo-500 shadow-xl shadow-blue-500/25">
+              <div id="avatar-media-container" class="w-full h-full rounded-full overflow-hidden bg-slate-800 border-4 border-slate-900"></div>
+            </div>
+            <!-- Nút đổi Avatar (Admin) -->
+            <button type="button" onclick="openMediaModal('avatar')" title="Đổi ảnh/video đại diện" class="admin-only absolute bottom-1 right-1 bg-blue-600 hover:bg-blue-500 text-white p-2 rounded-full shadow-lg border-2 border-slate-900 transition active:scale-90">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Tên hiển thị + Dấu tích xanh xác minh sắc nét -->
+          <div class="mt-3.5 flex items-center justify-center gap-1.5 flex-wrap">
+            <h1 id="display-name" class="text-2xl sm:text-[26px] font-extrabold tracking-tight text-white">Ngtdank Official</h1>
+            <span id="verified-badge" class="inline-flex items-center justify-center verified-badge-anim" title="Tài khoản đã xác minh">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2L14.39 3.42L17.16 3.21L18.59 5.59L20.97 7.02L20.76 9.79L22.18 12.18L20.76 14.57L20.97 17.34L18.59 18.77L17.16 21.15L14.39 20.94L12 22.36L9.61 20.94L6.84 21.15L5.41 18.77L3.03 17.34L3.24 14.57L1.82 12.18L3.24 9.79L3.03 7.02L5.41 5.59L6.84 3.21L9.61 3.42L12 2Z" fill="#1877F2" />
+                <path d="M10.2 15.8L6.9 12.5L8.3 11.1L10.2 13L15.7 7.5L17.1 8.9L10.2 15.8Z" fill="white" />
+              </svg>
+            </span>
+          </div>
+
+          <!-- Phần giới thiệu rõ ràng, thoáng chữ -->
+          <p id="display-bio" class="mt-2 text-sm sm:text-[15px] text-slate-300 max-w-md whitespace-pre-line leading-relaxed"></p>
+
+          <!-- Khung chỉnh sửa nhanh Tên, Tích xanh & Bio khi đăng nhập Admin -->
+          <div class="admin-only w-full mt-4 p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700/80 text-left space-y-2.5">
+            <div class="flex items-center gap-2">
+              <input type="text" id="input-name" oninput="updateProfileText()" class="flex-1 min-w-0 px-3 py-2 text-sm rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-semibold" placeholder="Tên hiển thị..." />
+              <button type="button" id="toggle-verified-btn" onclick="toggleVerifiedBadge()" class="px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 border border-blue-500 bg-blue-950/60 text-blue-400 transition shrink-0">
+                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                <span>Tích xanh</span>
+              </button>
+            </div>
+            <textarea id="input-bio" rows="2" oninput="updateProfileText()" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none" placeholder="Giới thiệu ngắn..."></textarea>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <hr class="border-slate-800/90" />
+
+    <!-- ==================== 2. PHẦN GIỮA TRANG (KẾT NỐI & LIÊN HỆ - GỌN GÀNG) ==================== -->
+    <section class="px-5 sm:px-7 py-3.5">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Kết nối &amp; Liên hệ</h2>
+        <span class="admin-only text-[11px] text-blue-400 font-medium">Chỉnh 1 dòng • Ẩn/Hiện nền tảng</span>
+      </div>
+
+      <!-- Lưới 3 cột gọn cho người xem / Danh sách 1 dòng cho Admin -->
+      <div id="social-list" class="grid grid-cols-3 gap-2"></div>
+    </section>
+
+    <hr class="border-slate-800/90" />
+
+    <!-- ==================== 3. PHẦN CUỐI TRANG (SẢN PHẨM - TO RÕ, THOÁNG) ==================== -->
+    <section class="px-5 sm:px-7 py-6">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+          <span>🛍️ Sản phẩm</span>
+        </h2>
+
+        <!-- Nút điều chỉnh số cột hiển thị (1 Cột, 2 Cột, 3 Cột - Admin) -->
+        <div class="admin-only flex items-center gap-1 bg-slate-800 p-1 rounded-xl border border-slate-700">
+          <button type="button" onclick="setProductColumns(1)" id="col-btn-1" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition">1 Cột</button>
+          <button type="button" onclick="setProductColumns(2)" id="col-btn-2" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition">2 Cột</button>
+          <button type="button" onclick="setProductColumns(3)" id="col-btn-3" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition">3 Cột</button>
+        </div>
+      </div>
+
+      <!-- Nút Thêm sản phẩm mới (Admin) -->
+      <div class="admin-only mb-4">
+        <button type="button" onclick="openProductModal()" class="w-full py-2.5 px-4 rounded-2xl border-2 border-dashed border-blue-500/50 bg-blue-950/30 hover:bg-blue-900/40 text-blue-400 font-semibold text-sm flex items-center justify-center gap-2 transition active:scale-[0.99]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Thêm sản phẩm mới</span>
+        </button>
+      </div>
+
+      <!-- Lưới sản phẩm -->
+      <div id="product-grid" class="grid grid-cols-2 gap-3.5"></div>
+    </section>
+
+    <!-- Footer gọn nhẹ + Nút mở đăng nhập Admin -->
+    <footer class="px-5 sm:px-7 py-4 text-center text-xs text-slate-500 border-t border-slate-800/80 flex items-center justify-between gap-2">
+      <span id="footer-brand" class="truncate">© 2026 • Bio Link</span>
+      <button type="button" onclick="openLoginModal()" class="public-only inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800 transition shrink-0">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+        <span>Quản trị</span>
+      </button>
+    </footer>
+  </main>
+
+  <!-- ==================== MODAL ĐĂNG NHẬP ADMIN ==================== -->
+  <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
+    <div class="bg-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-800 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-blue-600/20 text-blue-400 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <h3 class="text-base font-bold text-white">Đăng Nhập Quản Trị</h3>
+        </div>
+        <button type="button" onclick="closeLoginModal()" class="p-1.5 rounded-full hover:bg-slate-800 text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form onsubmit="handleAdminLogin(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Tài khoản</label>
+          <input type="text" id="admin-username" autocomplete="username" autocapitalize="none" autocorrect="off" placeholder="Nhập tài khoản Admin..." class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Mật khẩu</label>
+          <div class="relative">
+            <input type="password" id="admin-password" autocomplete="current-password" autocapitalize="none" autocorrect="off" placeholder="Nhập mật khẩu..." class="w-full px-3.5 py-2.5 pr-10 text-sm rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <p id="login-error" class="hidden text-xs text-rose-400 font-medium">Tài khoản hoặc mật khẩu không chính xác!</p>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeLoginModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Hủy</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition shadow-lg shadow-blue-600/25">Đăng nhập</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL ĐỔI ẢNH / VIDEO BÌA & AVATAR ==================== -->
+  <div id="media-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
+    <div class="bg-slate-900 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-800 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="media-modal-title" class="text-base font-bold text-white">Cập nhật Ảnh / Video</h3>
+        <button type="button" onclick="closeMediaModal()" class="p-1.5 rounded-full hover:bg-slate-800 text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-400 mb-1.5">Cách 1: Tải Ảnh hoặc Video từ thiết bị</label>
+        <label class="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-slate-700 rounded-2xl cursor-pointer hover:bg-slate-800/60 transition">
+          <div class="flex flex-col items-center justify-center pt-2 pb-2 text-center px-3">
+            <svg class="w-6 h-6 text-blue-400 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+            <p class="text-xs font-medium text-slate-300">Chọn file Ảnh (JPG, PNG, GIF) hoặc Video (MP4, WebM)</p>
+          </div>
+          <input type="file" id="media-file-input" accept="image/*,video/mp4,video/webm,video/quicktime" onchange="handleMediaFileUpload(event)" class="hidden" />
+        </label>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-400 mb-1.5">Cách 2: Dán link (URL) Ảnh hoặc Video trực tiếp</label>
+        <input type="url" id="media-url-input" placeholder="https://example.com/video.mp4 hoặc ảnh.jpg" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <div class="mt-2 flex items-center gap-2">
+          <span class="text-xs text-slate-400">Loại nội dung:</span>
+          <select id="media-type-select" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-200">
+            <option value="auto">Tự động nhận diện</option>
+            <option value="image">Hình ảnh (Image/GIF)</option>
+            <option value="video">Video (MP4/WebM)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeMediaModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Hủy</button>
+        <button type="button" onclick="saveMediaFromUrl()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition">Áp dụng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL THÊM / SỬA SẢN PHẨM ==================== -->
+  <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
+    <div class="bg-slate-900 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-800 space-y-3.5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="product-modal-title" class="text-base font-bold text-white">Thêm Sản Phẩm Mới</h3>
+        <button type="button" onclick="closeProductModal()" class="p-1.5 rounded-full hover:bg-slate-800 text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <input type="hidden" id="prod-edit-id" />
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-400 mb-1">Tên sản phẩm *</label>
+        <input type="text" id="prod-name" placeholder="Ví dụ: Tai nghe Bluetooth Chống Ồn Pro" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Giá bán *</label>
+          <input type="text" id="prod-price" placeholder="299.000đ" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Nhãn nổi bật</label>
+          <input type="text" id="prod-badge" placeholder="Bán chạy / -30%" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-400 mb-1">Ảnh sản phẩm (Tải từ máy hoặc dán link)</label>
+        <div class="flex gap-2">
+          <input type="url" id="prod-image" placeholder="https://... hoặc tải ảnh từ máy" class="flex-1 px-3.5 py-2.5 text-sm rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <label class="px-3 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold cursor-pointer flex items-center shrink-0">
+            <span>Tải ảnh</span>
+            <input type="file" accept="image/*" onchange="handleProductImageUpload(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-400 mb-1">Link mua hàng</label>
+        <input type="url" id="prod-link" placeholder="https://shopee.vn/..." class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeProductModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Hủy</button>
+        <button type="button" onclick="saveProduct()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition">Lưu sản phẩm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KHÔI PHỤC MẶC ĐỊNH ==================== -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
+    <div class="bg-slate-900 rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-slate-800 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-rose-950 text-rose-500 mx-auto flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+      </div>
+      <div>
+        <h3 class="text-base font-bold text-white">Khôi phục dữ liệu mẫu?</h3>
+        <p class="text-xs text-slate-400 mt-1">Tất cả thay đổi hiện tại sẽ được đưa về mặc định.</p>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300">Hủy</button>
+        <button type="button" onclick="confirmResetData()" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Thông báo Toast -->
+  <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 bg-white text-slate-900 text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl">
+    Đã lưu thay đổi!
+  </div>
+
+  <script>
+    // ==================== 1. THÔNG TIN ĐĂNG NHẬP ADMIN ====================
+    var ADMIN_CREDENTIALS = {
+      username: "Ngtdank",
+      password: "Tdank1101@"
+    };
+    var ADMIN_SESSION_KEY = "bio_link_admin_auth_v2";
+    var STORAGE_KEY = "bio_link_pro_v4";
+
+    // ==================== 2. LOGO SVG 6 NỀN TẢNG CHUẨN APP THẬT ====================
+    var PLATFORM_ICONS = {
+      facebook: '<svg class="w-6 h-6 shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="48" height="48" rx="12" fill="#1877F2"/><path d="M31.5 25.5L32.4 19.6H26.8V15.8C26.8 14.2 27.6 12.6 30.1 12.6H32.7V7.6C32.7 7.6 30.4 7.2 28.2 7.2C23.6 7.2 20.6 10 20.6 15V19.6H15.5V25.5H20.6V39.8H26.8V25.5H31.5Z" fill="white"/></svg>',
+      tiktok: '<svg class="w-6 h-6 shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="48" height="48" rx="12" fill="#0F0F0F"/><path d="M33.6 17.8C31.5 17.8 29.7 16.7 28.8 15V26.4C28.8 31.1 25 34.9 20.3 34.9C15.6 34.9 11.8 31.1 11.8 26.4C11.8 21.7 15.6 17.9 20.3 17.9C20.8 17.9 21.3 18 21.8 18.1V22.5C21.3 22.3 20.8 22.2 20.3 22.2C18 22.2 16.1 24.1 16.1 26.4C16.1 28.7 18 30.6 20.3 30.6C22.6 30.6 24.5 28.7 24.5 26.4V10.5H28.8C28.8 13.4 31.1 15.7 34 15.7V17.8H33.6Z" fill="#25F4EE" transform="translate(-1.2, -1)"/><path d="M33.6 17.8C31.5 17.8 29.7 16.7 28.8 15V26.4C28.8 31.1 25 34.9 20.3 34.9C15.6 34.9 11.8 31.1 11.8 26.4C11.8 21.7 15.6 17.9 20.3 17.9C20.8 17.9 21.3 18 21.8 18.1V22.5C21.3 22.3 20.8 22.2 20.3 22.2C18 22.2 16.1 24.1 16.1 26.4C16.1 28.7 18 30.6 20.3 30.6C22.6 30.6 24.5 28.7 24.5 26.4V10.5H28.8C28.8 13.4 31.1 15.7 34 15.7V17.8H33.6Z" fill="#FE2C55" transform="translate(1.2, 1)"/><path d="M33.6 17.8C31.5 17.8 29.7 16.7 28.8 15V26.4C28.8 31.1 25 34.9 20.3 34.9C15.6 34.9 11.8 31.1 11.8 26.4C11.8 21.7 15.6 17.9 20.3 17.9C20.8 17.9 21.3 18 21.8 18.1V22.5C21.3 22.3 20.8 22.2 20.3 22.2C18 22.2 16.1 24.1 16.1 26.4C16.1 28.7 18 30.6 20.3 30.6C22.6 30.6 24.5 28.7 24.5 26.4V10.5H28.8C28.8 13.4 31.1 15.7 34 15.7V17.8H33.6Z" fill="white"/></svg>',
+      zalo: '<svg class="w-6 h-6 shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="48" height="48" rx="12" fill="#0068FF"/><path d="M24 8C14.6 8 7 14.5 7 22.5C7 27.1 9.5 31.2 13.4 33.8L11.8 39.2L17.9 36.4C19.8 36.9 21.9 37.2 24 37.2C33.4 37.2 41 30.7 41 22.7C41 14.7 33.4 8 24 8Z" fill="white"/><text x="24" y="26.5" text-anchor="middle" fill="#0068FF" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="11.5" letter-spacing="-0.3">Zalo</text></svg>',
+      gmail: '<svg class="w-6 h-6 shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="48" height="48" rx="12" fill="#FFFFFF"/><path d="M10 17.5V33C10 34.1 10.9 35 12 35H16V22.5L10 17.5Z" fill="#4285F4"/><path d="M38 17.5V33C38 34.1 37.1 35 36 35H32V22.5L38 17.5Z" fill="#34A853"/><path d="M32 14.5V22.5L38 17.5V15.5C38 13.3 35.5 12.1 33.8 13.4L32 14.5Z" fill="#FBBC05"/><path d="M16 22.5V14.5L24 20.5L32 14.5V22.5L24 28.5L16 22.5Z" fill="#EA4335"/><path d="M10 15.5V17.5L16 22.5V14.5L14.2 13.4C12.5 12.1 10 13.3 10 15.5Z" fill="#C5221F"/></svg>',
+      shopee: '<svg class="w-6 h-6 shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="48" height="48" rx="12" fill="#EE4D2D"/><path d="M18.5 16.5C18.5 13.2 21 10.5 24 10.5C27 10.5 29.5 13.2 29.5 16.5" stroke="white" stroke-width="2.6" stroke-linecap="round"/><path d="M12.5 17.5H35.5L34.1 36.2C34 37.5 32.9 38.5 31.6 38.5H16.4C15.1 38.5 14 37.5 13.9 36.2L12.5 17.5Z" fill="white"/><path d="M27.3 24.4C26.7 23.6 25.5 23.2 24.1 23.2C22.4 23.2 21.4 23.9 21.4 24.9C21.4 25.9 22.4 26.4 24.4 26.9C27.1 27.6 28.6 28.7 28.6 31C28.6 33.6 26.4 35.2 23.5 35.2C21.3 35.2 19.5 34.4 18.6 33.2L20.3 31.4C21.1 32.3 22.2 32.9 23.6 32.9C25.2 32.9 26.1 32.2 26.1 31.1C26.1 30.1 25.2 29.5 23.1 29C20.5 28.4 19 27.3 19 25.1C19 22.6 21.1 21 24 21C25.9 21 27.5 21.6 28.6 22.6L27.3 24.4Z" fill="#EE4D2D"/></svg>',
+      threads: '<svg class="w-6 h-6 shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="48" height="48" rx="12" fill="#101010"/><path d="M24.6 35.5C18.3 35.5 13.5 31 13.5 24.2C13.5 17.4 18.4 12.5 24.8 12.5C30.8 12.5 35 16.5 35 22.2C35 26.4 32.5 29.1 29.3 29.1C27.3 29.1 26.1 28 25.9 26.3C24.9 28.1 23.2 29.1 21.1 29.1C18.3 29.1 16.3 27 16.3 24.1C16.3 20.8 18.8 18.3 22.2 18.3C24.2 18.3 25.7 19.1 26.4 20.4L26.8 18.7H29.5L28.1 25.3C27.9 26.3 28.4 26.9 29.3 26.9C31.1 26.9 32.4 25.1 32.4 22.2C32.4 17.8 29.2 14.9 24.7 14.9C19.7 14.9 16.1 18.7 16.1 24.1C16.1 29.5 19.7 33.1 24.7 33.1C27.3 33.1 29.5 32.2 31.1 30.7L32.8 32.4C30.7 34.4 27.9 35.5 24.6 35.5ZM22.4 26.8C24.4 26.8 25.8 25.3 25.8 23.3C25.8 21.6 24.5 20.5 22.6 20.5C20.5 20.5 19.1 22 19.1 24C19.1 25.7 20.4 26.8 22.4 26.8Z" fill="white"/></svg>'
+    };
+
+    // ==================== 3. DỮ LIỆU MẶC ĐỊNH ====================
+    var DEFAULT_STATE = {
+      verified: true,
+      name: "Ngtdank Official",
+      bio: "Content Creator • Công Nghệ & Lifestyle ✨\nLiên hệ & mua sắm qua các liên kết bên dưới 👇",
+      cover: {
+        type: "image",
+        url: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80"
+      },
+      avatar: {
+        type: "image",
+        url: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&q=80"
+      },
+      socials: [
+        { id: "facebook", label: "Facebook", url: "https://facebook.com", visible: true },
+        { id: "tiktok", label: "TikTok", url: "https://tiktok.com", visible: true },
+        { id: "zalo", label: "Zalo", url: "https://zalo.me", visible: true },
+        { id: "gmail", label: "Gmail", url: "mailto:contact@example.com", visible: true },
+        { id: "shopee", label: "Shopee", url: "https://shopee.vn", visible: true },
+        { id: "threads", label: "Threads", url: "https://threads.net", visible: true }
+      ],
+      productColumns: 2,
+      products: [
+        {
+          id: "p1",
+          name: "Tai Nghe Bluetooth Chống Ồn ANC Cao Cấp",
+          price: "490.000đ",
+          badge: "Bán chạy",
+          image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80",
+          link: "https://shopee.vn"
+        },
+        {
+          id: "p2",
+          name: "Đèn Bàn Decor Cảm Ứng 3 Chế Độ Sáng",
+          price: "185.000đ",
+          badge: "-35%",
+          image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=600&q=80",
+          link: "https://shopee.vn"
+        },
+        {
+          id: "p3",
+          name: "Bàn Phím Cơ Không Dây Mini Gõ Êm",
+          price: "650.000đ",
+          badge: "Hot",
+          image: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=600&q=80",
+          link: "https://shopee.vn"
+        },
+        {
+          id: "p4",
+          name: "Bình Giữ Nhiệt Inox 316 Cao Cấp 500ml",
+          price: "149.000đ",
+          badge: "Freeship",
+          image: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=600&q=80",
+          link: "https://shopee.vn"
+        }
+      ]
+    };
+
+    var appState = loadState();
+    var activeMediaTarget = "cover";
+    var isAdminMode = false;
+    var toastTimer = null;
+
+    try {
+      isAdminMode = sessionStorage.getItem(ADMIN_SESSION_KEY) === "true";
+    } catch (e) {
+      isAdminMode = false;
+    }
+
+    // ==================== 4. LƯU & ĐỌC LOCALSTORAGE AN TOÀN ====================
+    function cloneDefaultState() {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function loadState() {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            return {
+              verified: typeof parsed.verified === "boolean" ? parsed.verified : true,
+              name: typeof parsed.name === "string" ? parsed.name : DEFAULT_STATE.name,
+              bio: typeof parsed.bio === "string" ? parsed.bio : DEFAULT_STATE.bio,
+              cover: parsed.cover && parsed.cover.url ? parsed.cover : DEFAULT_STATE.cover,
+              avatar: parsed.avatar && parsed.avatar.url ? parsed.avatar : DEFAULT_STATE.avatar,
+              socials: Array.isArray(parsed.socials) && parsed.socials.length > 0 ? parsed.socials : DEFAULT_STATE.socials,
+              productColumns: [1, 2, 3].indexOf(parsed.productColumns) !== -1 ? parsed.productColumns : 2,
+              products: Array.isArray(parsed.products) ? parsed.products : DEFAULT_STATE.products
+            };
+          }
+        }
+      } catch (e) {}
+      return cloneDefaultState();
+    }
+
+    function saveState(showNotify) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        if (showNotify) showToast("Đã lưu thay đổi!");
+      } catch (e) {
+        if (showNotify) {
+          showToast("Dung lượng file lớn, nên dùng link URL nếu bị đầy bộ nhớ!");
+        }
+      }
+    }
+
+    function showToast(msg) {
+      try {
+        var toast = document.getElementById("toast");
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.remove("opacity-0");
+        toast.classList.add("opacity-100");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove("opacity-100");
+          toast.classList.add("opacity-0");
+        }, 2300);
+      } catch (e) {}
+    }
+
+    // ==================== 5. ĐĂNG NHẬP & ĐĂNG XUẤT ADMIN ====================
+    function openLoginModal() {
+      try {
+        document.getElementById("admin-username").value = "";
+        document.getElementById("admin-password").value = "";
+        document.getElementById("login-error").classList.add("hidden");
+        var modal = document.getElementById("login-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      } catch (e) {}
+    }
+
+    function closeLoginModal() {
+      try {
+        var modal = document.getElementById("login-modal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      } catch (e) {}
+    }
+
+    function togglePasswordVisibility() {
+      try {
+        var pwd = document.getElementById("admin-password");
+        if (pwd) {
+          pwd.type = pwd.type === "password" ? "text" : "password";
+        }
+      } catch (e) {}
+    }
+
+    function handleAdminLogin(event) {
+      if (event && typeof event.preventDefault === "function") {
+        event.preventDefault();
+      }
+      try {
+        var user = (document.getElementById("admin-username").value || "").trim();
+        var pass = document.getElementById("admin-password").value || "";
+        if (user === ADMIN_CREDENTIALS.username && pass === ADMIN_CREDENTIALS.password) {
+          isAdminMode = true;
+          try {
+            sessionStorage.setItem(ADMIN_SESSION_KEY, "true");
+          } catch (e) {}
+          closeLoginModal();
+          renderAll();
+          showToast("Đã đăng nhập Admin!");
+        } else {
+          document.getElementById("login-error").classList.remove("hidden");
+        }
+      } catch (e) {}
+    }
+
+    function logoutAdmin() {
+      isAdminMode = false;
+      try {
+        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      } catch (e) {}
+      renderAll();
+      showToast("Đã đăng xuất!");
+    }
+
+    // ==================== 6. HIỂN THỊ TOÀN TRANG ====================
+    function renderAll() {
+      try {
+        document.body.classList.toggle("admin-mode", isAdminMode);
+
+        renderMedia("cover-media-container", appState.cover, "w-full h-full object-cover");
+        renderMedia("avatar-media-container", appState.avatar, "w-full h-full object-cover");
+
+        document.getElementById("display-name").textContent = appState.name || "Ngtdank Official";
+        document.getElementById("display-bio").textContent = appState.bio || "";
+        document.getElementById("input-name").value = appState.name || "";
+        document.getElementById("input-bio").value = appState.bio || "";
+        document.getElementById("footer-brand").textContent = "© 2026 • " + (appState.name || "Bio Link");
+
+        var badge = document.getElementById("verified-badge");
+        var toggleBtn = document.getElementById("toggle-verified-btn");
+        if (appState.verified) {
+          badge.classList.remove("hidden");
+          toggleBtn.className = "px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 border border-blue-500 bg-blue-950/60 text-blue-400 transition shrink-0";
+        } else {
+          badge.classList.add("hidden");
+          toggleBtn.className = "px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 border border-slate-700 text-slate-400 transition shrink-0";
+        }
+
+        renderSocials();
+        renderProducts();
+      } catch (e) {}
+    }
+
+    function isVideoSource(mediaObj) {
+      if (!mediaObj || !mediaObj.url) return false;
+      if (mediaObj.type === "video") return true;
+      var u = String(mediaObj.url).toLowerCase();
+      return u.indexOf("data:video/") === 0 || /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(u);
+    }
+
+    function renderMedia(containerId, mediaObj, imgClass) {
+      try {
+        var el = document.getElementById(containerId);
+        if (!el) return;
+        if (!mediaObj || !mediaObj.url) {
+          el.innerHTML = '<div class="w-full h-full bg-slate-800"></div>';
+          return;
+        }
+        if (isVideoSource(mediaObj)) {
+          el.innerHTML = '<video src="' + escapeAttr(mediaObj.url) + '" class="' + imgClass + '" autoplay loop muted playsinline webkit-playsinline></video>';
+        } else {
+          var fallback = containerId.indexOf("avatar") !== -1
+            ? "https://placehold.co/300x300/1877F2/FFFFFF?text=Avatar"
+            : "https://placehold.co/1200x400/1E293B/FFFFFF?text=Cover";
+          el.innerHTML = '<img src="' + escapeAttr(mediaObj.url) + '" alt="Media" onerror="this.src=\'' + fallback + '\'" class="' + imgClass + '" />';
+        }
+      } catch (e) {}
+    }
+
+    // ==================== 7. CHỈNH SỬA HEADER & MEDIA ====================
+    function updateProfileText() {
+      try {
+        appState.name = document.getElementById("input-name").value;
+        appState.bio = document.getElementById("input-bio").value;
+        document.getElementById("display-name").textContent = appState.name || "Ngtdank Official";
+        document.getElementById("display-bio").textContent = appState.bio || "";
+        document.getElementById("footer-brand").textContent = "© 2026 • " + (appState.name || "Bio Link");
+        saveState(false);
+      } catch (e) {}
+    }
+
+    function toggleVerifiedBadge() {
+      appState.verified = !appState.verified;
+      renderAll();
+      saveState(true);
+    }
+
+    function openMediaModal(target) {
+      try {
+        activeMediaTarget = target;
+        document.getElementById("media-modal-title").textContent =
+          target === "cover" ? "Đổi Ảnh / Video Bìa" : "Đổi Ảnh / Video Đại Diện";
+        var cur = appState[target] && appState[target].url ? appState[target].url : "";
+        document.getElementById("media-url-input").value = cur.indexOf("data:") === 0 ? "" : cur;
+        document.getElementById("media-file-input").value = "";
+        document.getElementById("media-type-select").value = "auto";
+        var modal = document.getElementById("media-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      } catch (e) {}
+    }
+
+    function closeMediaModal() {
+      try {
+        var modal = document.getElementById("media-modal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      } catch (e) {}
+    }
+
+    function handleMediaFileUpload(event) {
+      try {
+        var file = event.target.files && event.target.files[0];
+        if (!file) return;
+        var isVid = file.type && file.type.indexOf("video/") === 0;
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          appState[activeMediaTarget] = {
+            type: isVid ? "video" : "image",
+            url: e.target.result
+          };
+          renderAll();
+          saveState(true);
+          closeMediaModal();
+        };
+        reader.readAsDataURL(file);
+      } catch (e) {
+        showToast("Không thể đọc file này!");
+      }
+    }
+
+    function saveMediaFromUrl() {
+      try {
+        var url = (document.getElementById("media-url-input").value || "").trim();
+        var selType = document.getElementById("media-type-select").value;
+        if (!url) {
+          showToast("Vui lòng nhập link ảnh hoặc video!");
+          return;
+        }
+        var finalType = selType;
+        if (selType === "auto") {
+          finalType = /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url) ? "video" : "image";
+        }
+        appState[activeMediaTarget] = {
+          type: finalType,
+          url: url
+        };
+        renderAll();
+        saveState(true);
+        closeMediaModal();
+      } catch (e) {}
+    }
+
+    // ==================== 8. KẾT NỐI & LIÊN HỆ (GỌN GÀNG) ====================
+    function renderSocials() {
+      try {
+        var list = document.getElementById("social-list");
+        if (!list) return;
+
+        // Chế độ người xem: lưới 3 cột nhỏ gọn, chỉ gồm logo + tên ngắn gọn
+        if (!isAdminMode) {
+          var visible = appState.socials.filter(function (item) {
+            return item && item.visible;
+          });
+          if (visible.length === 0) {
+            list.className = "text-center py-2 text-xs text-slate-500";
+            list.innerHTML = "Chưa có nền tảng liên kết.";
+            return;
+          }
+
+          list.className = "grid grid-cols-3 gap-2";
+          list.innerHTML = visible.map(function (item) {
+            var icon = PLATFORM_ICONS[item.id] || "";
+            var shortLabel = (item.label || item.id || "").trim().split(/\s+/)[0];
+            return (
+              '<a href="' + escapeAttr(item.url || "#") + '" target="_blank" rel="noopener noreferrer" ' +
+              'class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700/75 hover:border-blue-500/50 transition active:scale-95">' +
+              icon +
+              '<span class="text-xs font-semibold text-slate-200 truncate">' + escapeHtml(shortLabel) + "</span>" +
+              "</a>"
+            );
+          }).join("");
+          return;
+        }
+
+        // Chế độ Admin: mỗi nền tảng 1 hàng gọn để sửa tên, link và Ẩn/Hiện
+        list.className = "space-y-1.5";
+        list.innerHTML = appState.socials.map(function (item, idx) {
+          var icon = PLATFORM_ICONS[item.id] || "";
+          return (
+            '<div class="flex items-center gap-2 p-1.5 rounded-xl border ' +
+            (item.visible ? "bg-slate-800/80 border-slate-700/80" : "bg-slate-900/40 border-dashed border-slate-800 opacity-65") +
+            '">' +
+            icon +
+            '<input type="text" value="' + escapeAttr(item.label) + '" oninput="updateSocialField(' + idx + ', \'label\', this.value)" class="w-24 px-2 py-1 text-xs rounded-lg bg-slate-900 border border-slate-700 text-white focus:outline-none focus:ring-1 focus:ring-blue-500 shrink-0" />' +
+            '<input type="text" value="' + escapeAttr(item.url) + '" oninput="updateSocialField(' + idx + ', \'url\', this.value)" class="flex-1 min-w-0 px-2.5 py-1 text-xs rounded-lg bg-slate-900 border border-slate-700 text-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-500" />' +
+            '<button type="button" onclick="toggleSocialVisibility(' + idx + ')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0 transition ' +
+            (item.visible ? "bg-emerald-950 text-emerald-400 border border-emerald-700/50" : "bg-slate-700 text-slate-300") +
+            '">' +
+            (item.visible ? "Đang hiện" : "Đã ẩn") +
+            "</button>" +
+            "</div>"
+          );
+        }).join("");
+      } catch (e) {}
+    }
+
+    function updateSocialField(index, field, value) {
+      if (appState.socials[index]) {
+        appState.socials[index][field] = value;
+        saveState(false);
+      }
+    }
+
+    function toggleSocialVisibility(index) {
+      if (appState.socials[index]) {
+        appState.socials[index].visible = !appState.socials[index].visible;
+        renderSocials();
+        saveState(true);
+      }
+    }
+
+    // ==================== 9. SẢN PHẨM & ĐIỀU CHỈNH SỐ CỘT ====================
+    function setProductColumns(cols) {
+      appState.productColumns = cols;
+      renderProducts();
+      saveState(false);
+    }
+
+    function renderProducts() {
+      try {
+        var cols = appState.productColumns || 2;
+        [1, 2, 3].forEach(function (c) {
+          var btn = document.getElementById("col-btn-" + c);
+          if (!btn) return;
+          btn.className = c === cols
+            ? "px-2.5 py-1 rounded-lg text-xs font-semibold transition bg-slate-900 text-blue-400 shadow-sm"
+            : "px-2.5 py-1 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-slate-200";
+        });
+
+        var grid = document.getElementById("product-grid");
+        if (!grid) return;
+
+        if (cols === 1) {
+          grid.className = "grid grid-cols-1 gap-3.5";
+        } else if (cols === 2) {
+          grid.className = "grid grid-cols-2 gap-3.5";
+        } else {
+          grid.className = "grid grid-cols-3 gap-2.5";
+        }
+
+        if (!appState.products || appState.products.length === 0) {
+          grid.innerHTML = '<div class="col-span-full text-center py-8 text-sm text-slate-500">Chưa có sản phẩm nào.</div>';
+          return;
+        }
+
+        var fallbackImg = "https://placehold.co/400x400/1E293B/94A3B8?text=San+Pham";
+
+        grid.innerHTML = appState.products.map(function (prod, idx) {
+          if (cols === 1) {
+            return (
+              '<div class="relative group rounded-2xl bg-slate-800/85 hover:bg-slate-800 border border-slate-700/80 overflow-hidden transition flex items-center p-3.5 gap-4">' +
+              '<a href="' + escapeAttr(prod.link || "#") + '" target="_blank" rel="noopener noreferrer" class="flex items-center gap-4 flex-1 min-w-0">' +
+              '<div class="relative w-24 h-24 rounded-xl overflow-hidden bg-slate-700 shrink-0">' +
+              '<img src="' + escapeAttr(prod.image) + '" onerror="this.src=\'' + fallbackImg + '\'" alt="' + escapeAttr(prod.name) + '" class="w-full h-full object-cover" />' +
+              (prod.badge ? '<span class="absolute top-1.5 left-1.5 bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">' + escapeHtml(prod.badge) + "</span>" : "") +
+              "</div>" +
+              '<div class="flex-1 min-w-0">' +
+              '<h3 class="font-semibold text-sm sm:text-base text-white line-clamp-2 leading-snug">' + escapeHtml(prod.name) + "</h3>" +
+              '<div class="mt-2.5 flex items-center justify-between gap-2">' +
+              '<span class="text-sm sm:text-base font-extrabold text-orange-400">' + escapeHtml(prod.price) + "</span>" +
+              '<span class="px-2.5 py-1 rounded-lg bg-orange-500/20 text-orange-400 text-xs font-bold">Xem ngay</span>' +
+              "</div>" +
+              "</div>" +
+              "</a>" +
+              '<div class="admin-only flex flex-col gap-1.5 shrink-0">' +
+              '<button type="button" onclick="openProductModal(' + idx + ')" title="Sửa" class="p-2 rounded-xl bg-slate-700 hover:bg-blue-600 text-slate-200 hover:text-white transition">' +
+              '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>' +
+              "</button>" +
+              '<button type="button" onclick="deleteProduct(' + idx + ')" title="Xóa" class="p-2 rounded-xl bg-rose-950/80 hover:bg-rose-600 text-rose-400 hover:text-white transition">' +
+              '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>' +
+              "</button>" +
+              "</div>" +
+              "</div>"
+            );
+          }
+
+          var isThree = cols === 3;
+          return (
+            '<div class="relative group rounded-2xl bg-slate-800/85 hover:bg-slate-800 border border-slate-700/80 overflow-hidden transition flex flex-col">' +
+            '<div class="admin-only absolute top-2 right-2 z-10 flex gap-1">' +
+            '<button type="button" onclick="openProductModal(' + idx + ')" title="Sửa" class="p-1.5 rounded-full bg-black/75 hover:bg-blue-600 text-white transition">' +
+            '<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>' +
+            "</button>" +
+            '<button type="button" onclick="deleteProduct(' + idx + ')" title="Xóa" class="p-1.5 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white transition">' +
+            '<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>' +
+            "</button>" +
+            "</div>" +
+            '<a href="' + escapeAttr(prod.link || "#") + '" target="_blank" rel="noopener noreferrer" class="flex flex-col flex-1">' +
+            '<div class="relative aspect-square w-full bg-slate-700 overflow-hidden">' +
+            '<img src="' + escapeAttr(prod.image) + '" onerror="this.src=\'' + fallbackImg + '\'" alt="' + escapeAttr(prod.name) + '" class="w-full h-full object-cover" />' +
+            (prod.badge ? '<span class="absolute top-2 left-2 bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow">' + escapeHtml(prod.badge) + "</span>" : "") +
+            "</div>" +
+            '<div class="p-3 flex flex-col flex-1 justify-between">' +
+            '<h3 class="font-semibold ' + (isThree ? "text-xs" : "text-sm") + ' text-white line-clamp-2 leading-snug">' + escapeHtml(prod.name) + "</h3>" +
+            '<div class="mt-2 flex items-center justify-between gap-1">' +
+            '<span class="' + (isThree ? "text-xs" : "text-sm") + ' font-extrabold text-orange-400 truncate">' + escapeHtml(prod.price) + "</span>" +
+            (!isThree ? '<span class="text-[11px] font-semibold text-blue-400 shrink-0">Xem</span>' : "") +
+            "</div>" +
+            "</div>" +
+            "</a>" +
+            "</div>"
+          );
+        }).join("");
+      } catch (e) {}
+    }
+
+    function openProductModal(editIndex) {
+      try {
+        var idx = typeof editIndex === "number" ? editIndex : -1;
+        var modal = document.getElementById("product-modal");
+        document.getElementById("prod-edit-id").value = idx;
+        if (idx >= 0 && appState.products[idx]) {
+          var p = appState.products[idx];
+          document.getElementById("product-modal-title").textContent = "Chỉnh Sửa Sản Phẩm";
+          document.getElementById("prod-name").value = p.name || "";
+          document.getElementById("prod-price").value = p.price || "";
+          document.getElementById("prod-badge").value = p.badge || "";
+          document.getElementById("prod-image").value = p.image || "";
+          document.getElementById("prod-link").value = p.link || "";
+        } else {
+          document.getElementById("product-modal-title").textContent = "Thêm Sản Phẩm Mới";
+          document.getElementById("prod-name").value = "";
+          document.getElementById("prod-price").value = "";
+          document.getElementById("prod-badge").value = "";
+          document.getElementById("prod-image").value = "";
+          document.getElementById("prod-link").value = "https://shopee.vn";
+        }
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      } catch (e) {}
+    }
+
+    function closeProductModal() {
+      try {
+        var modal = document.getElementById("product-modal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      } catch (e) {}
+    }
+
+    function handleProductImageUpload(event) {
+      try {
+        var file = event.target.files && event.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          document.getElementById("prod-image").value = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      } catch (e) {}
+    }
+
+    function saveProduct() {
+      try {
+        var idx = parseInt(document.getElementById("prod-edit-id").value, 10);
+        var name = (document.getElementById("prod-name").value || "").trim();
+        var price = (document.getElementById("prod-price").value || "").trim() || "Liên hệ";
+        var badge = (document.getElementById("prod-badge").value || "").trim();
+        var image = (document.getElementById("prod-image").value || "").trim() || "https://placehold.co/400x400/1E293B/94A3B8?text=San+Pham";
+        var link = (document.getElementById("prod-link").value || "").trim() || "#";
+
+        if (!name) {
+          showToast("Vui lòng nhập tên sản phẩm!");
+          return;
+        }
+
+        var item = {
+          id: "p_" + new Date().getTime(),
+          name: name,
+          price: price,
+          badge: badge,
+          image: image,
+          link: link
+        };
+
+        if (!isNaN(idx) && idx >= 0 && appState.products[idx]) {
+          appState.products[idx] = item;
+          showToast("Đã cập nhật sản phẩm!");
+        } else {
+          appState.products.unshift(item);
+          showToast("Đã thêm sản phẩm mới!");
+        }
+
+        renderProducts();
+        saveState(false);
+        closeProductModal();
+      } catch (e) {}
+    }
+
+    function deleteProduct(index) {
+      try {
+        appState.products.splice(index, 1);
+        renderProducts();
+        saveState(true);
+      } catch (e) {}
+    }
+
+    // ==================== 10. KHÔI PHỤC MẶC ĐỊNH & TIỆN ÍCH ====================
+    function openResetModal() {
+      try {
+        var modal = document.getElementById("reset-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      } catch (e) {}
+    }
+
+    function closeResetModal() {
+      try {
+        var modal = document.getElementById("reset-modal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      } catch (e) {}
+    }
+
+    function confirmResetData() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      appState = cloneDefaultState();
+      renderAll();
+      closeResetModal();
+      showToast("Đã khôi phục dữ liệu mặc định!");
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    // Khởi chạy an toàn trên mọi trình duyệt & iPhone/Safari
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", renderAll);
+    } else {
+      renderAll();
+    }
+  </script>
+</body>
+</html>
